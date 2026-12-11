@@ -1,5 +1,6 @@
 from django.shortcuts import render,redirect, get_object_or_404
 from .models import Job, Application
+from accounts.models import Interview
 from django.contrib.auth.decorators import login_required
 from .forms import ApplicationForm
 from django.http import FileResponse, Http404
@@ -77,3 +78,23 @@ def csrf_failure(request, reason=""):
     from django.contrib import messages
     messages.error(request, "Session expire zali, parat login kara!")
     return redirect('login')
+
+@login_required
+def accept_application(request, app_id):
+    app = get_object_or_404(Application, id=app_id)
+    app.status = 'selected'
+    app.save()
+    return redirect('view_applicants')
+
+@login_required
+def reject_application(request, app_id):
+    app = get_object_or_404(Application, id=app_id)
+    app.status = 'rejected'
+    app.save()
+    return redirect('view_applicants')
+
+def my_applications(request):
+    apps = Application.objects.filter(student=request.user)
+    for app in apps:
+        app.interview_obj = Interview.objects.filter(application=app).first()
+    return render(request, 'placement_portal/my_applications.html', {'applications': apps})

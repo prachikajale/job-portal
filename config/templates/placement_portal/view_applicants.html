@@ -21,15 +21,35 @@ td{padding:16px 20px;border-bottom:1px solid #F1F4F8}
 </style></head><body>
 <div class="container">
 <div class="header"><div><h1>Applicants</h1><p>Review student applications for posted jobs</p></div><span class="badge">{{ applications|length }} Applicants</span></div>
-<div class="card"><table><tr><th>APPLICANT</th><th>APPLIED FOR</th><th>EMAIL</th><th>RESUME</th></tr>
+<div class="card"><table><tr><th>APPLICANT</th><th>APPLIED FOR</th><th>EMAIL</th><th>RESUME</th><th>STATUS</th><th>ACTION</th></tr>
 {% for app in applications %}
 <tr><td><div style="display:flex;gap:10px;align-items:center"><div class="avatar">{{ app.student.username|first|upper }}</div><div><div class="name">{{ app.student.username }}</div><div class="id">ID: {{ app.student.id }}</div></div></div></td>
 <td class="name">{{ app.job.title }}</td>
 <td>{{ app.student.email }}</td>
-<td><a class="btn-view" href="#">View</a> <a class="btn-preview" href="#">Preview</a></td></tr>
-{% empty %}
-<tr><td colspan="4" style="text-align:center;padding:30px;color:#888">No applicants yet</td></tr>
+<td>{% if app.resume %}<a class="btn-view" href="{{ app.resume.url }}" target="_blank">View</a> <a class="btn-preview" href="{{ app.resume.url }}" target="_blank">Preview</a>{% else %}No Resume{% endif %}</td>
+<td>
+  {% if app.status == 'selected' %}
+    <span style="background:#d4edda; color:#155724; padding:5px 10px; border-radius:12px;">selected</span>
+  {% elif app.status == 'rejected' %}
+    <span style="background:#f8d7da; color:#721c24; padding:5px 10px; border-radius:12px;">rejected</span>
+  {% else %}
+    <span style="background:#fff3cd; color:#856404; padding:5px 10px; border-radius:12px;">pending</span>
+  {% endif %}
+</td>
+<td>
+  {% if app.status|lower == 'rejected' %}
+    -
+  {% elif app.status|lower == 'selected' %}
+    <span style="background:#d4edda;padding:5px 10px;border-radius:15px;font-size:12px;">Selected</span>
+  {% else %}
+    <a href="{% url 'accept_application' app.id %}" style="background:#28a745;color:white;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:13px;">Accept</a>
+    <a href="{% url 'reject_application' app.id %}" style="background:#dc3545;color:white;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:13px;margin-left:5px;">Reject</a>
+  {% endif %}
+</td>
+
+<tr>{% empty %}<td colspan="4" style="text-align:center;padding:30px;color:#888">No applicants yet</td></tr>
 {% endfor %}
 </table></div>
 <br><a class="back" href="/accounts/dashboard/">← Back to Dashboard</a>
 </div></body></html>
+
